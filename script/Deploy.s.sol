@@ -49,7 +49,7 @@ contract DeployVault is Script {
         MockERC20 stable = MockERC20(vm.envAddress("STABLE_TOKEN"));
         MockPriceFeed feed = MockPriceFeed(vm.envAddress("PRICE_FEED"));
         vm.startBroadcast();
-        StopLossVault vault = new StopLossVault{ value: 0.02 ether }(
+        StopLossVault vault = new StopLossVault{ value: 0.0008 ether }(
             IPayable(payable(BASE_SEPOLIA_CALLBACK_PROXY)), rc, risk, stable, feed
         );
         vm.stopBroadcast();
