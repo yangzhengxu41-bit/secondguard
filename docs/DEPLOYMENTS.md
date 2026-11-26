@@ -41,3 +41,33 @@ $1,750), guard auto-deactivated (one-shot), `reactions() == 2`.
 
 Explorers: Base Sepolia https://sepolia.basescan.org · Lasna
 https://lasna.reactscan.net
+
+## Demo video run (2026-11-26)
+
+Second live loop, recorded for `docs/demo.mp4` (125.9s, English narration +
+subtitles). Setup: reactive contract topped up with 0.06 lREACT
+(tx `0x800d71f0cf754d587b0aa0b4f8c101343727212d1bf8002f60ca71e789668262`),
+demo user opened a fresh 5 mRISK position
+(mint `0xc23b26eb0a36892e7cf3157613326b2f44169079fba3028967c252f48a1f38cc`,
+approve `0x2b9c87f3ebac9ef890625a0634725a01e35211ccb80e61e8cb374547b7c68ab6`,
+openPosition `0x8e1fd152bd2e11e3cd8bab4ee9c46f8a6a0000da1e0d17cb71cc6eb286119748`)
+and re-registered the guard with stop price $1,700 on Lasna
+(`registerGuard` tx `0x20a1a6b7b3be18e6702922edd26fe67ad6ff0750e8a9601e604d1ee66e96a6bd`,
+block 9298972). Feed was at $1,750 (above stop). Then:
+
+| Step | Chain | Tx | Block |
+|---|---|---|---|
+| Origin event: `pushPrice($1,650)` | Base Sepolia | `0x7233ea965cf79e848a17f83a94964008951ec25517c08ce8d6fe8467a87fc221` | 63884196 |
+| Reactive tx: `react()` → `GuardTriggered` + `requestCallbackV_1_0` | Reactive Lasna | `0x49c3f1b1080f112154405e1c818af2ceca0b4063a1f46f726a5445c98c0b3a72` | 9298978 |
+| Callback: `executeStopLoss` → `StopLossExecuted` | Base Sepolia | `0xb591278c9211f356af8d338c5afc2bff195fdefc2096c1418543a5e90b6600e5` | 63884203 |
+
+**Full-loop latency: 1 second** (origin block timestamp 1795698708 →
+callback block timestamp 1795698709, Base Sepolia block times; 7 blocks
+apart at 200ms block time).
+
+Result on-chain: position closed (5 mRISK → 8,250 mUSD credited at $1,650;
+`stableBalance` 17,500 → 25,750 mUSD), guard auto-deactivated (one-shot),
+`reactions() == 3`, `lastReactBlock == 9298978`. All three receipts verified
+`status=1` (origin → price feed, react → system contract
+`0x8888888888888888888888888888888888888888`, callback → callback proxy
+`0x476F44b11F5C942c58f4c8E3d0300E5710743585`).

@@ -1,0 +1,119 @@
+1
+00:00:00,000 --> 00:00:00,652
+SecondGuard.
+
+2
+00:00:00,652 --> 00:00:04,019
+A stop-loss that fires in about a second, with no bot running.
+
+3
+00:00:04,019 --> 00:00:08,365
+Most stop-losses depend on an off-chain keeper watching prices around the clock.
+
+4
+00:00:08,365 --> 00:00:11,026
+If that keeper dies, nobody closes your position.
+
+5
+00:00:11,026 --> 00:00:20,640
+SecondGuard moves the watcher on-chain: a Reactive contract on Lasna listens for price events on Base Sepolia, and calls back to close your position the moment your stop is hit.
+
+6
+00:00:21,140 --> 00:00:25,345
+The reactive contract subscribes to PriceUpdated events from the price feed.
+
+7
+00:00:25,345 --> 00:00:31,155
+On every event it checks each user's stop price, and requests a callback when the price falls through it.
+
+8
+00:00:31,155 --> 00:00:36,853
+Nine local tests cover the full loop, the no-fire case, one-shot guards, and forged-callback rejection.
+
+9
+00:00:36,853 --> 00:00:37,628
+All nine pass.
+
+10
+00:00:38,128 --> 00:00:39,711
+Setup is two transactions.
+
+11
+00:00:39,711 --> 00:00:44,096
+On Base Sepolia, the user deposits five mock risk tokens into the vault.
+
+12
+00:00:44,096 --> 00:00:49,515
+On Lasna, the same user registers a guard with a stop price of seventeen hundred dollars.
+
+13
+00:00:49,515 --> 00:00:54,448
+The feed currently sits at seventeen fifty, above the stop, so nothing fires yet.
+
+14
+00:00:54,948 --> 00:00:58,187
+Now we push the price down to sixteen fifty, below the stop.
+
+15
+00:00:58,187 --> 00:00:59,752
+No further input from anyone.
+
+16
+00:00:59,752 --> 00:01:08,497
+The Lasna contract reacts, requests a callback, and the vault converts the five risk tokens into eight thousand two hundred fifty stable tokens at the feed price.
+
+17
+00:01:08,497 --> 00:01:11,628
+The position is closed, and the guard switches itself off.
+
+18
+00:01:12,128 --> 00:01:13,550
+Here is the evidence.
+
+19
+00:01:13,550 --> 00:01:19,711
+Origin event, Lasna reaction, and the Base Sepolia callback: three real transaction hashes.
+
+20
+00:01:19,711 --> 00:01:24,044
+By Base Sepolia block timestamps, the full loop took one second.
+
+21
+00:01:24,044 --> 00:01:25,601
+Round one measured two.
+
+22
+00:01:25,601 --> 00:01:32,168
+Legacy Reactive blocks take about seven seconds; Omni runs at roughly one, and the loop shows it.
+
+23
+00:01:32,668 --> 00:01:34,311
+Safety is enforced in code.
+
+24
+00:01:34,311 --> 00:01:41,915
+The callback only accepts calls from the official Reactive proxy, and only when the injected sender is our reactive contract.
+
+25
+00:01:41,915 --> 00:01:44,531
+Forged callbacks revert, as the tests show.
+
+26
+00:01:44,531 --> 00:01:49,276
+Each guard fires exactly once, so a volatile feed cannot burn fees repeatedly.
+
+27
+00:01:49,776 --> 00:01:51,336
+SecondGuard is open source.
+
+28
+00:01:51,336 --> 00:01:55,092
+Every contract address and transaction hash is in the repository.
+
+29
+00:01:55,092 --> 00:02:01,736
+In production, the mock feed becomes a Chainlink or DEX event source, and the vault closes through a real exchange.
+
+30
+00:02:01,736 --> 00:02:05,376
+The watcher, however, stays exactly where it belongs: on-chain.
